@@ -1,0 +1,12 @@
+sub init()
+    rcApplyTextSize(m.top.findNode("time"), 108)
+    rcApplyTextSize(m.top.findNode("date"), 36)
+end sub
+
+sub onTime()
+    m.top.findNode("time").text = m.top.timeText
+end sub
+
+sub onDate()
+    m.top.findNode("date").text = m.top.dateText
+end sub

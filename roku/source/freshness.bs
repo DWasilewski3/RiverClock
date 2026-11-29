@@ -1,0 +1,42 @@
+function rcNextDelaySec(failed as boolean, previousDelaySec as integer) as integer
+    if not failed then return 1800
+    if previousDelaySec <= 0 or previousDelaySec >= 1800 then return 60
+    if previousDelaySec < 120 then return 120
+    if previousDelaySec < 240 then return 240
+    if previousDelaySec < 480 then return 480
+    return 1800
+end function
+
+function rcAgeIsStale(observedUtc as integer, nowUtc as integer, staleAfterSec as integer) as boolean
+    if observedUtc <= 0 then return true
+    return (nowUtc - observedUtc) > staleAfterSec
+end function
+
+function rcApplyFetch(previous as object, result as object, nowUtc as integer) as object
+    if result <> invalid and result.ok = true and result.data <> invalid
+        return {
+            data: result.data,
+            fetchedAt: nowUtc,
+            fetchFailed: false,
+            error: ""
+        }
+    end if
+    reason = "Fetch failed"
+    if result <> invalid and result.error <> invalid and result.error <> "" then reason = result.error
+    if previous <> invalid and previous.data <> invalid
+        fetchedAt = 0
+        if previous.fetchedAt <> invalid then fetchedAt = previous.fetchedAt
+        return {
+            data: previous.data,
+            fetchedAt: fetchedAt,
+            fetchFailed: true,
+            error: reason
+        }
+    end if
+    return {
+        data: invalid,
+        fetchedAt: 0,
+        fetchFailed: true,
+        error: reason
+    }
+end function

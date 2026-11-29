@@ -1,0 +1,26 @@
+function rcFormatNumber(value as dynamic, digits as integer) as string
+    if value = invalid then return "--"
+    if type(value) = "roString"
+        if value = "" then return "--"
+        value = value.ToFloat()
+    end if
+    sign = ""
+    n = value
+    if n < 0
+        sign = "-"
+        n = -n
+    end if
+    scale = 1
+    for i = 1 to digits
+        scale = scale * 10
+    end for
+    scaled = Int(n * scale + 0.5)
+    whole = Int(scaled / scale)
+    if digits = 0 then return sign + whole.ToStr()
+    frac = scaled mod scale
+    fracText = frac.ToStr()
+    while Len(fracText) < digits
+        fracText = "0" + fracText
+    end while
+    return sign + whole.ToStr() + "." + fracText
+end function

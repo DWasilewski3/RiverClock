@@ -1,0 +1,57 @@
+{
+  "value": {
+    "timeSeries": [
+      {
+        "sourceInfo": {
+          "siteName": "PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI",
+          "siteCode": [
+            {
+              "value": "04125460",
+              "network": "NWIS",
+              "agencyCode": "USGS"
+            }
+          ],
+          "timeZoneInfo": {
+            "defaultTimeZone": {
+              "zoneOffset": "-05:00",
+              "zoneAbbreviation": "EST"
+            },
+            "daylightSavingsTimeZone": {
+              "zoneOffset": "-04:00",
+              "zoneAbbreviation": "EDT"
+            },
+            "siteUsesDaylightSavingsTime": false
+          }
+        },
+        "variable": {
+          "variableName": "Gage height, ft",
+          "variableCode": [
+            {
+              "value": "00065",
+              "network": "NWIS"
+            }
+          ],
+          "unit": {
+            "unitCode": "ft"
+          },
+          "noDataValue": -999999
+        },
+        "values": [
+          {
+            "value": [],
+            "qualifier": [
+              {
+                "qualifierCode": "P",
+                "qualifierDescription": "Provisional data subject to revision."
+              },
+              {
+                "qualifierCode": "Ice",
+                "qualifierDescription": "Ice affected"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

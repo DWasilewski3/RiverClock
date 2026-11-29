@@ -1,0 +1,37 @@
+function rcRegistry() as object
+    cfg = rcConfig()
+    return CreateObject("roRegistrySection", cfg.registrySection)
+end function
+
+function rcRegistryRead(key as string) as string
+    section = rcRegistry()
+    if not section.Exists(key) then return ""
+    value = section.Read(key)
+    if value = invalid then return ""
+    return value
+end function
+
+function rcRegistryWrite(key as string, value as string) as void
+    section = rcRegistry()
+    section.Write(key, value)
+    section.Flush()
+end function
+
+function rcLoadCached(kind as string) as object
+    raw = rcRegistryRead(kind + "_json")
+    fetched = rcRegistryRead(kind + "_fetched_at").ToInt()
+    if raw = "" then return invalid
+    parsed = invalid
+    if kind = "weather"
+        parsed = rcParseWeather(raw)
+    else
+        parsed = rcParseRiver(raw)
+    end if
+    if parsed = invalid or parsed.ok <> true then return invalid
+    return { data: parsed, fetchedAt: fetched, fetchFailed: false, error: "" }
+end function
+
+function rcStoreCached(kind as string, body as string, fetchedAt as integer) as void
+    rcRegistryWrite(kind + "_json", body)
+    rcRegistryWrite(kind + "_fetched_at", fetchedAt.ToStr())
+end function

@@ -1,0 +1,5 @@
+import "pkg:/source/tests/logic.spec.bs"
+
+sub Main()
+    print "RiverClock: Rooibos test channel"
+end sub

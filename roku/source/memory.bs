@@ -1,0 +1,8 @@
+sub rcPrintMemory(monitor as object)
+    if monitor = invalid then return
+    if GetInterface(monitor, "ifAppMemoryMonitor") = invalid
+        print "RiverClock: memory monitor interface is not available on this device"
+        return
+    end if
+    print "RiverClock: channel available memory KB "; monitor.GetChannelAvailableMemory()
+end sub

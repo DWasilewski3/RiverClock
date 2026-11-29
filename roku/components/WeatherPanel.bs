@@ -1,0 +1,42 @@
+sub init()
+    rcApplyTextSize(m.top.findNode("temperature"), 72)
+    rcApplyTextSize(m.top.findNode("feels"), 32)
+    rcApplyTextSize(m.top.findNode("condition"), 32)
+    rcApplyTextSize(m.top.findNode("wind"), 32)
+    rcApplyTextSize(m.top.findNode("stale"), 28)
+    for i = 0 to 4
+        key = i.ToStr()
+        rcApplyTextSize(m.top.findNode("d" + key + "title"), 26)
+        rcApplyTextSize(m.top.findNode("d" + key + "temps"), 26)
+        rcApplyTextSize(m.top.findNode("d" + key + "precip"), 24)
+    end for
+end sub
+
+sub onTemperature()
+    m.top.findNode("temperature").text = m.top.temperature
+end sub
+
+sub onFeels()
+    m.top.findNode("feels").text = m.top.feelsLike
+end sub
+
+sub onCondition()
+    m.top.findNode("condition").text = m.top.condition
+end sub
+
+sub onWind()
+    m.top.findNode("wind").text = m.top.wind
+end sub
+
+sub onStale()
+    m.top.findNode("stale").visible = m.top.stale
+end sub
+
+sub setDay(index as integer, title as string, temps as string, precip as string)
+    key = index.ToStr()
+    titleLabel = m.top.findNode("d" + key + "title")
+    if titleLabel = invalid then return
+    titleLabel.text = title
+    m.top.findNode("d" + key + "temps").text = temps
+    m.top.findNode("d" + key + "precip").text = precip
+end sub

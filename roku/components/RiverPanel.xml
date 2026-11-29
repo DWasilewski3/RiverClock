@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="RiverPanel" extends="Group">
+  <interface>
+    <field id="station" type="string" onChange="onStation" />
+    <field id="height" type="string" onChange="onHeight" />
+    <field id="trend" type="string" onChange="onTrend" />
+    <field id="trendColor" type="string" value="0x9E9E9EFF" />
+    <field id="asOf" type="string" onChange="onAsOf" />
+    <field id="chartUri" type="string" onChange="onChart" />
+    <field id="stale" type="boolean" value="false" onChange="onStale" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/ui.bs" />
+  <script type="text/brightscript" uri="pkg:/components/RiverPanel.bs" />
+  <children>
+    <Label id="station" text="River" color="0x9E9E9EFF" font="font:MediumSystemFont" width="1680" wrap="false" ellipsizeOnBoundary="false" />
+    <Label id="height" text="-- ft" color="0x4FC3F7FF" font="font:MediumSystemFont" translation="[0, 52]" width="520" />
+    <Label id="trend" text="" color="0x9E9E9EFF" font="font:MediumSystemFont" translation="[540, 68]" width="700" />
+    <Label id="asOf" text="" color="0x757575FF" font="font:MediumSystemFont" translation="[0, 140]" width="900" />
+    <Label id="stale" text="STALE" color="0xFF9800FF" font="font:MediumSystemFont" translation="[920, 140]" width="400" visible="false" />
+    <Poster id="chart" translation="[0, 196]" width="1100" height="340" loadWidth="1100" loadHeight="420" loadDisplayMode="scaleToFit" />
+  </children>
+</component>

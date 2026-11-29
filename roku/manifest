@@ -1,0 +1,9 @@
+screensaver_title=RiverClock
+major_version=1
+minor_version=0
+build_version=00001
+mm_icon_focus_fhd=pkg:/images/icon_fhd.png
+splash_screen_fhd=pkg:/images/splash_fhd.png
+splash_color=#0b0f14
+splash_min_time=800
+ui_resolutions=fhd

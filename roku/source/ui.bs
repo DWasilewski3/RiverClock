@@ -1,0 +1,5 @@
+sub rcApplyTextSize(label as object, size as integer)
+    if label = invalid then return
+    font = label.font
+    if font <> invalid then font.size = size
+end sub

@@ -1,0 +1,20 @@
+sub init()
+    m.top.functionName = "rcFetchRiver"
+end sub
+
+sub rcFetchRiver()
+    http = rcHttpGet(m.top.url, m.top.timeoutSec)
+    response = { ok: false, status: http.status, error: http.error, body: http.body, data: invalid }
+    if http.ok
+        parsed = rcParseRiver(http.body)
+        if parsed.ok
+            response.ok = true
+            response.data = parsed
+            response.error = ""
+        else
+            response.error = parsed.error
+        end if
+    end if
+    print "RiverClock: river "; response.error
+    m.top.response = response
+end sub

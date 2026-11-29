@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="RiverClockScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/source/config.bs" />
+  <script type="text/brightscript" uri="pkg:/source/detroitTime.bs" />
+  <script type="text/brightscript" uri="pkg:/source/weatherCodes.bs" />
+  <script type="text/brightscript" uri="pkg:/source/freshness.bs" />
+  <script type="text/brightscript" uri="pkg:/source/format.bs" />
+  <script type="text/brightscript" uri="pkg:/source/parse.bs" />
+  <script type="text/brightscript" uri="pkg:/source/registry.bs" />
+  <script type="text/brightscript" uri="pkg:/source/ui.bs" />
+  <script type="text/brightscript" uri="pkg:/source/memory.bs" />
+  <script type="text/brightscript" uri="pkg:/components/RiverClockScene.bs" />
+  <children>
+    <Group id="shiftGroup" translation="[96, 54]">
+      <ClockPanel id="clock" />
+      <WeatherPanel id="weather" translation="[900, 0]" />
+      <RiverPanel id="river" translation="[0, 390]" />
+      <Label id="stale" text="STALE" color="0xFF9800FF" font="font:MediumSystemFont" translation="[1180, 860]" width="500" horizAlign="right" visible="false" />
+      <Label id="attribution" text="Weather data by Open-Meteo.com" color="0x616161FF" font="font:MediumSystemFont" translation="[0, 920]" width="900" />
+      <Label id="updated" text="" color="0x616161FF" font="font:MediumSystemFont" translation="[900, 920]" width="780" horizAlign="right" />
+    </Group>
+    <Timer id="clockTimer" repeat="false" duration="1" />
+    <Timer id="refreshTimer" repeat="false" duration="60" />
+    <Timer id="shiftTimer" repeat="true" duration="300" />
+    <WeatherTask id="weatherTask" />
+    <RiverTask id="riverTask" />
+  </children>
+</component>

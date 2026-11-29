@@ -1,0 +1,22 @@
+{
+  "name": "river-job",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "render:fixture": "node src/index.js --fixture test/fixtures/usgs-real.json",
+    "test": "vitest run"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "chart.js": "^4.6.2",
+    "chartjs-node-canvas": "^5.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.7"
+  }
+}

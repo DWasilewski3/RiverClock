@@ -1,0 +1,258 @@
+sub init()
+    m.top.backgroundColor = "0x0B0F14FF"
+    m.top.setFocus(true)
+    m.cfg = rcConfig()
+    m.shiftGroup = m.top.findNode("shiftGroup")
+    m.clock = m.top.findNode("clock")
+    m.weatherPanel = m.top.findNode("weather")
+    m.riverPanel = m.top.findNode("river")
+    m.updatedLabel = m.top.findNode("updated")
+    m.staleLabel = m.top.findNode("stale")
+    rcApplyTextSize(m.updatedLabel, 24)
+    rcApplyTextSize(m.staleLabel, 42)
+    rcApplyTextSize(m.top.findNode("attribution"), 24)
+
+    m.weatherState = rcLoadCached("weather")
+    m.riverState = rcLoadCached("river")
+    m.weatherDelay = m.cfg.refreshSec
+    m.riverDelay = m.cfg.refreshSec
+    m.weatherBusy = false
+    m.riverBusy = false
+    m.shiftIndex = 0
+    m.shifts = [[0, 0], [8, 4], [-6, 8], [4, -8], [-8, -4], [6, -6], [-4, 6], [8, -2]]
+    m.baseX = 96
+    m.baseY = 54
+
+    m.clockTimer = m.top.findNode("clockTimer")
+    m.refreshTimer = m.top.findNode("refreshTimer")
+    m.shiftTimer = m.top.findNode("shiftTimer")
+    m.weatherTask = m.top.findNode("weatherTask")
+    m.riverTask = m.top.findNode("riverTask")
+    m.clockTimer.observeField("fire", "rcOnClock")
+    m.refreshTimer.observeField("fire", "rcOnRefresh")
+    m.shiftTimer.observeField("fire", "rcOnShift")
+    m.weatherTask.observeField("response", "rcOnWeather")
+    m.riverTask.observeField("response", "rcOnRiver")
+
+    print "RiverClock: scene init"
+    rcUpdateClock()
+    rcArmClock()
+    rcShowWeatherState()
+    rcShowRiverState()
+    m.shiftTimer.control = "start"
+    rcStartWeather()
+    rcStartRiver()
+end sub
+
+sub rcOnClock()
+    rcUpdateClock()
+    rcShowWeatherState()
+    rcShowRiverState()
+    rcArmClock()
+end sub
+
+sub rcArmClock()
+    now = CreateObject("roDateTime")
+    waitSec = 60 - now.GetSeconds()
+    if waitSec < 1 then waitSec = 60
+    m.clockTimer.repeat = false
+    m.clockTimer.duration = waitSec
+    m.clockTimer.control = "start"
+end sub
+
+sub rcUpdateClock()
+    utc = rcNowUtc()
+    m.clock.timeText = rcFormatDetroitClock(utc)
+    m.clock.dateText = rcFormatDetroitDate(utc)
+end sub
+
+sub rcOnShift()
+    m.shiftIndex = (m.shiftIndex + 1) mod m.shifts.Count()
+    shift = m.shifts[m.shiftIndex]
+    m.shiftGroup.translation = [m.baseX + shift[0], m.baseY + shift[1]]
+    rcPrintMemory(CreateObject("roAppMemoryMonitor"))
+end sub
+
+sub rcOnRefresh()
+    startedWeather = rcStartWeather()
+    startedRiver = rcStartRiver()
+    if not startedWeather and not startedRiver
+        m.refreshTimer.repeat = false
+        m.refreshTimer.duration = 15
+        m.refreshTimer.control = "start"
+    end if
+end sub
+
+function rcStartWeather() as boolean
+    if m.weatherBusy then return false
+    m.weatherBusy = true
+    m.weatherTask.url = m.cfg.weatherUrl
+    m.weatherTask.timeoutSec = m.cfg.requestTimeoutSec
+    m.weatherTask.control = "RUN"
+    return true
+end function
+
+function rcStartRiver() as boolean
+    if m.riverBusy then return false
+    m.riverBusy = true
+    m.riverTask.url = m.cfg.riverJsonUrl
+    m.riverTask.timeoutSec = m.cfg.requestTimeoutSec
+    m.riverTask.control = "RUN"
+    return true
+end function
+
+sub rcOnWeather()
+    m.weatherBusy = false
+    nowUtc = rcNowUtc()
+    result = m.weatherTask.response
+    m.weatherState = rcApplyFetch(m.weatherState, result, nowUtc)
+    failed = true
+    if m.weatherState <> invalid and m.weatherState.fetchFailed = false then failed = false
+    m.weatherDelay = rcNextDelaySec(failed, m.weatherDelay)
+    if result <> invalid and result.ok = true and result.body <> invalid and result.body <> ""
+        rcStoreCached("weather", result.body, nowUtc)
+    end if
+    rcShowWeatherState()
+    rcArmRefresh()
+end sub
+
+sub rcOnRiver()
+    m.riverBusy = false
+    nowUtc = rcNowUtc()
+    result = m.riverTask.response
+    m.riverState = rcApplyFetch(m.riverState, result, nowUtc)
+    failed = true
+    if m.riverState <> invalid and m.riverState.fetchFailed = false then failed = false
+    m.riverDelay = rcNextDelaySec(failed, m.riverDelay)
+    if result <> invalid and result.ok = true and result.body <> invalid and result.body <> ""
+        rcStoreCached("river", result.body, nowUtc)
+    end if
+    rcShowRiverState()
+    rcArmRefresh()
+end sub
+
+sub rcArmRefresh()
+    delay = m.weatherDelay
+    if m.riverDelay < delay then delay = m.riverDelay
+    if delay < 15 then delay = 15
+    m.refreshTimer.repeat = false
+    m.refreshTimer.duration = delay
+    m.refreshTimer.control = "start"
+    print "RiverClock: next refresh in "; delay; "s"
+end sub
+
+sub rcShowWeatherState()
+    stale = rcDataIsStale(m.weatherState, "weather")
+    m.weatherPanel.stale = stale
+    if m.weatherState = invalid or m.weatherState.data = invalid
+        m.weatherPanel.temperature = "--"
+        m.weatherPanel.feelsLike = ""
+        m.weatherPanel.condition = "No weather data"
+        m.weatherPanel.wind = ""
+        rcUpdateFooter()
+        return
+    end if
+    data = m.weatherState.data
+    m.weatherPanel.temperature = rcFormatNumber(data.temperature, 0) + "°"
+    m.weatherPanel.feelsLike = "Feels " + rcFormatNumber(data.feelsLike, 0) + "°"
+    m.weatherPanel.condition = data.condition
+    m.weatherPanel.wind = "Wind " + rcFormatNumber(data.wind, 0) + " mph"
+    if data.forecast <> invalid
+        count = data.forecast.Count()
+        if count > 5 then count = 5
+        for i = 0 to count - 1
+            day = data.forecast[i]
+            m.weatherPanel.callFunc("setDay", i, rcShortWeekdayFromIsoDate(day.date), rcFormatNumber(day.high, 0) + "° / " + rcFormatNumber(day.low, 0) + "°", rcFormatNumber(day.precip, 0) + "%")
+        end for
+    end if
+    rcUpdateFooter()
+end sub
+
+sub rcShowRiverState()
+    stale = rcDataIsStale(m.riverState, "river")
+    m.riverPanel.stale = stale
+    if m.riverState = invalid or m.riverState.data = invalid
+        m.riverPanel.station = "No river data"
+        m.riverPanel.height = "-- ft"
+        m.riverPanel.trend = ""
+        m.riverPanel.asOf = ""
+        rcUpdateFooter()
+        return
+    end if
+    data = m.riverState.data
+    station = data.stationName
+    if station = invalid or station = "" then station = "River"
+    m.riverPanel.station = station
+    height = "--"
+    if data.latest <> invalid then height = rcFormatNumber(data.latest.value, 2)
+    m.riverPanel.height = height + " ft"
+    delta = rcFormatNumber(data.trendDeltaFt, 2)
+    if data.trend = "rising"
+        m.riverPanel.trendColor = "0x4FC3F7FF"
+        m.riverPanel.trend = "^ Rising " + delta + " ft"
+    else if data.trend = "falling"
+        m.riverPanel.trendColor = "0xE57373FF"
+        m.riverPanel.trend = "v Falling " + delta + " ft"
+    else
+        m.riverPanel.trendColor = "0x9E9E9EFF"
+        m.riverPanel.trend = "- Steady " + delta + " ft"
+    end if
+    asOf = ""
+    if data.latest <> invalid and data.latest.time <> invalid
+        asOf = rcFormatDetroitClock(rcIsoToUtc(data.latest.time))
+    end if
+    m.riverPanel.asOf = "as of " + asOf
+    if data.generatedAt <> invalid and data.generatedAt <> ""
+        m.riverPanel.chartUri = m.cfg.riverPngUrl + "?t=" + rcCacheBuster(data.generatedAt)
+    end if
+    rcUpdateFooter()
+end sub
+
+sub rcUpdateFooter()
+    weatherStale = rcDataIsStale(m.weatherState, "weather")
+    riverStale = rcDataIsStale(m.riverState, "river")
+    m.staleLabel.visible = weatherStale or riverStale
+    updated = 0
+    if m.weatherState <> invalid and m.weatherState.fetchedAt <> invalid and m.weatherState.fetchedAt > updated
+        updated = m.weatherState.fetchedAt
+    end if
+    if m.riverState <> invalid and m.riverState.fetchedAt <> invalid and m.riverState.fetchedAt > updated
+        updated = m.riverState.fetchedAt
+    end if
+    if updated > 0
+        m.updatedLabel.text = "Updated " + rcFormatDetroitClock(updated)
+    else
+        m.updatedLabel.text = "Updated --"
+    end if
+end sub
+
+function rcDataIsStale(state as object, kind as string) as boolean
+    if state = invalid or state.data = invalid then return true
+    if state.fetchFailed = true then return true
+    limit = m.cfg.riverStaleSec
+    observed = 0
+    if kind = "weather"
+        limit = m.cfg.weatherStaleSec
+        observed = rcIsoToUtc(state.data.observedAt)
+    else if state.data.latest <> invalid
+        observed = rcIsoToUtc(state.data.latest.time)
+    end if
+    return rcAgeIsStale(observed, rcNowUtc(), limit)
+end function
+
+function rcNowUtc() as integer
+    now = CreateObject("roDateTime")
+    return now.AsSeconds()
+end function
+
+function rcCacheBuster(iso as string) as string
+    if iso = invalid then return "0"
+    value = iso
+    value = value.Replace("-", "")
+    value = value.Replace(":", "")
+    value = value.Replace(".", "")
+    value = value.Replace("T", "")
+    value = value.Replace("Z", "")
+    value = value.Replace("+", "")
+    return value
+end function

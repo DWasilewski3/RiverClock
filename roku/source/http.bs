@@ -1,0 +1,53 @@
+' HTTPS GET with a hard timeout.
+' SetCertificatesFile is required for HTTPS. InitClientCertificates is not called:
+' official docs deprecate it as of Roku OS 16, and these public APIs do not need
+' a Roku client certificate.
+
+function rcHttpGet(url as string, timeoutSec as integer) as object
+    result = { ok: false, status: 0, body: "", error: "" }
+    if url = invalid or url = ""
+        result.error = "Missing URL"
+        return result
+    end if
+    if timeoutSec <= 0 then timeoutSec = 15
+
+    xfer = CreateObject("roUrlTransfer")
+    if not xfer.SetCertificatesFile("common:/certs/ca-bundle.crt")
+        result.error = "Could not load the Roku CA bundle"
+        return result
+    end if
+    xfer.EnablePeerVerification(true)
+    xfer.EnableHostVerification(true)
+    xfer.SetUrl(url)
+    xfer.SetMinimumTransferRate(1, timeoutSec)
+    xfer.RetainBodyOnError(true)
+    port = CreateObject("roMessagePort")
+    xfer.SetMessagePort(port)
+    if not xfer.AsyncGetToString()
+        result.error = "Request was not issued"
+        return result
+    end if
+
+    event = wait(timeoutSec * 1000, port)
+    if type(event) = "roUrlEvent"
+        result.status = event.GetResponseCode()
+        body = event.GetString()
+        if body = invalid then body = ""
+        result.body = body
+        if result.status >= 200 and result.status < 300 and body <> ""
+            result.ok = true
+        else if body = ""
+            result.error = "Empty body"
+        else
+            result.error = "HTTP " + result.status.ToStr()
+        end if
+        if not result.ok
+            reason = event.GetFailureReason()
+            if reason <> invalid and reason <> "" and result.status = 0 then result.error = reason
+        end if
+    else
+        xfer.AsyncCancel()
+        result.error = "Timeout"
+    end if
+    return result
+end function

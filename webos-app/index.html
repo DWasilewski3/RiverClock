@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RiverClock</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <header class="top">
+      <section id="clock" class="clock" aria-label="Clock">
+        <div id="clock-time" class="time">--:--</div>
+        <div id="clock-date" class="date"></div>
+      </section>
+      <section id="weather" class="weather" aria-label="Weather">
+        <div id="weather-temp" class="temp">--</div>
+        <div id="weather-feels" class="muted"></div>
+        <div id="weather-condition"></div>
+        <div id="weather-wind" class="muted"></div>
+        <div id="weather-stale" class="stale" hidden>STALE</div>
+        <div id="forecast" class="forecast"></div>
+      </section>
+    </header>
+    <section id="river" class="river" aria-label="River gage">
+      <div id="river-station" class="station">River</div>
+      <div class="river-row">
+        <div id="river-height" class="height">-- ft</div>
+        <div id="river-trend" class="trend"></div>
+      </div>
+      <div class="river-meta">
+        <div id="river-asof" class="asof"></div>
+        <div id="river-stale" class="stale" hidden>STALE</div>
+      </div>
+      <img id="river-chart" alt="7-day gage height chart" width="1100" height="420">
+    </section>
+    <footer class="footer">
+      <div class="attribution">Weather data by Open-Meteo.com</div>
+      <div id="stale-badge" class="stale" hidden>STALE</div>
+      <div id="updated">Updated --</div>
+    </footer>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/weatherCodes.js"></script>
+  <script src="js/freshness.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/screensaver.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/river.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

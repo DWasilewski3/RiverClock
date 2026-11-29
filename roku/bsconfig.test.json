@@ -1,0 +1,32 @@
+{
+  "rootDir": ".",
+  "files": [
+    { "src": "manifest.test", "dest": "manifest" },
+    { "src": "tests/channelMain.bs", "dest": "source/main.bs" },
+    "source/config.bs",
+    "source/detroitTime.bs",
+    "source/weatherCodes.bs",
+    "source/freshness.bs",
+    "source/format.bs",
+    "source/parse.bs",
+    "source/registry.bs",
+    "source/http.bs",
+    "source/ui.bs",
+    "source/memory.bs",
+    "components/**/*",
+    "images/**/*",
+    "source/tests/**/*.spec.bs"
+  ],
+  "outFile": "out/riverclock-tests.zip",
+  "stagingFolderPath": "dist-test",
+  "retainStagingFolder": true,
+  "sourceMap": false,
+  "plugins": ["rooibos-roku"],
+  "rooibos": {
+    "codeCoverage": false,
+    "showOnlyFailures": true,
+    "catchCrashes": true,
+    "failFast": false,
+    "sendHomeOnFinish": false
+  }
+}

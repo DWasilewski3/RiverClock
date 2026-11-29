@@ -1,0 +1,37 @@
+sub init()
+    rcApplyTextSize(m.top.findNode("station"), 34)
+    rcApplyTextSize(m.top.findNode("height"), 64)
+    rcApplyTextSize(m.top.findNode("trend"), 36)
+    rcApplyTextSize(m.top.findNode("asOf"), 28)
+    rcApplyTextSize(m.top.findNode("stale"), 28)
+end sub
+
+sub onStation()
+    m.top.findNode("station").text = m.top.station
+end sub
+
+sub onHeight()
+    m.top.findNode("height").text = m.top.height
+end sub
+
+sub onTrend()
+    label = m.top.findNode("trend")
+    label.text = m.top.trend
+    if m.top.trendColor <> invalid and m.top.trendColor <> ""
+        label.color = m.top.trendColor
+    end if
+end sub
+
+sub onAsOf()
+    m.top.findNode("asOf").text = m.top.asOf
+end sub
+
+sub onChart()
+    if m.top.chartUri <> invalid and m.top.chartUri <> ""
+        m.top.findNode("chart").uri = m.top.chartUri
+    end if
+end sub
+
+sub onStale()
+    m.top.findNode("stale").visible = m.top.stale
+end sub

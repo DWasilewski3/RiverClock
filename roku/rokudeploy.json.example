@@ -1,0 +1,6 @@
+{
+  "host": "Set ROKU_IP in roku/.env instead of putting the password here",
+  "rootDir": "dist",
+  "outDir": "out",
+  "outFile": "riverclock"
+}

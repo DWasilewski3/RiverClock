@@ -1,0 +1,41 @@
+sub RunScreenSaver()
+    print "RiverClock: RunScreenSaver"
+    rcShowScreen()
+end sub
+
+sub rcShowScreen()
+    screen = CreateObject("roSGScreen")
+    port = CreateObject("roMessagePort")
+    screen.setMessagePort(port)
+    scene = screen.CreateScene("RiverClockScene")
+    screen.show()
+
+    monitor = CreateObject("roAppMemoryMonitor")
+    if monitor <> invalid and GetInterface(monitor, "ifAppMemoryMonitor") <> invalid
+        monitor.SetMessagePort(port)
+        monitor.EnableMemoryWarningEvent(true)
+        rcPrintMemory(monitor)
+    else
+        print "RiverClock: memory monitor interface is not available on this device"
+    end if
+
+    elapsed = 0
+    while true
+        msg = wait(30000, port)
+        if msg = invalid
+            elapsed = elapsed + 30
+            if elapsed >= 300 and monitor <> invalid
+                elapsed = 0
+                rcPrintMemory(monitor)
+            end if
+        else if type(msg) = "roSGScreenEvent"
+            if msg.isScreenClosed()
+                print "RiverClock: screen closed"
+                return
+            end if
+        else if type(msg) = "roAppMemoryNotificationEvent"
+            info = msg.getInfo()
+            print "RiverClock: memory warning percent "; info.memoryUsagePercent
+        end if
+    end while
+end sub

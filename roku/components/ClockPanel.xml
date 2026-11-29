@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="ClockPanel" extends="Group">
+  <interface>
+    <field id="timeText" type="string" onChange="onTime" />
+    <field id="dateText" type="string" onChange="onDate" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/ui.bs" />
+  <script type="text/brightscript" uri="pkg:/components/ClockPanel.bs" />
+  <children>
+    <Label id="time" text="--:--" color="0xE0E0E0FF" font="font:MediumSystemFont" width="860" />
+    <Label id="date" text="" color="0x9E9E9EFF" font="font:MediumSystemFont" translation="[0, 130]" width="860" />
+  </children>
+</component>

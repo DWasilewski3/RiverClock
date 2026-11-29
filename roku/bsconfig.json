@@ -1,0 +1,23 @@
+{
+  "rootDir": ".",
+  "files": [
+    "manifest",
+    "source/main.bs",
+    "source/config.bs",
+    "source/detroitTime.bs",
+    "source/weatherCodes.bs",
+    "source/freshness.bs",
+    "source/format.bs",
+    "source/parse.bs",
+    "source/registry.bs",
+    "source/http.bs",
+    "source/ui.bs",
+    "source/memory.bs",
+    "components/**/*",
+    "images/**/*"
+  ],
+  "outFile": "out/riverclock.zip",
+  "stagingFolderPath": "dist",
+  "retainStagingFolder": true,
+  "sourceMap": false
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="WeatherPanel" extends="Group">
+  <interface>
+    <field id="temperature" type="string" onChange="onTemperature" />
+    <field id="feelsLike" type="string" onChange="onFeels" />
+    <field id="condition" type="string" onChange="onCondition" />
+    <field id="wind" type="string" onChange="onWind" />
+    <field id="stale" type="boolean" value="false" onChange="onStale" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/ui.bs" />
+  <script type="text/brightscript" uri="pkg:/components/WeatherPanel.bs" />
+  <children>
+    <Label id="temperature" text="--" color="0xE0E0E0FF" font="font:MediumSystemFont" width="820" horizAlign="right" />
+    <Label id="feels" text="" color="0x9E9E9EFF" font="font:MediumSystemFont" translation="[0, 84]" width="820" horizAlign="right" />
+    <Label id="condition" text="" color="0xE0E0E0FF" font="font:MediumSystemFont" translation="[0, 136]" width="820" horizAlign="right" wrap="false" ellipsizeOnBoundary="false" />
+    <Label id="wind" text="" color="0x9E9E9EFF" font="font:MediumSystemFont" translation="[0, 184]" width="820" horizAlign="right" />
+    <Label id="stale" text="STALE" color="0xFF9800FF" font="font:MediumSystemFont" translation="[0, 232]" width="820" horizAlign="right" visible="false" />
+    <Group id="forecast" translation="[0, 280]">
+      <Group id="day0" translation="[0, 0]">
+        <Label id="d0title" font="font:SmallSystemFont" color="0x9E9E9EFF" width="156" horizAlign="right" />
+        <Label id="d0temps" font="font:SmallSystemFont" color="0xE0E0E0FF" width="156" horizAlign="right" translation="[0, 34]" />
+        <Label id="d0precip" font="font:SmallSystemFont" color="0x757575FF" width="156" horizAlign="right" translation="[0, 68]" />
+      </Group>
+      <Group id="day1" translation="[164, 0]">
+        <Label id="d1title" font="font:SmallSystemFont" color="0x9E9E9EFF" width="156" horizAlign="right" />
+        <Label id="d1temps" font="font:SmallSystemFont" color="0xE0E0E0FF" width="156" horizAlign="right" translation="[0, 34]" />
+        <Label id="d1precip" font="font:SmallSystemFont" color="0x757575FF" width="156" horizAlign="right" translation="[0, 68]" />
+      </Group>
+      <Group id="day2" translation="[328, 0]">
+        <Label id="d2title" font="font:SmallSystemFont" color="0x9E9E9EFF" width="156" horizAlign="right" />
+        <Label id="d2temps" font="font:SmallSystemFont" color="0xE0E0E0FF" width="156" horizAlign="right" translation="[0, 34]" />
+        <Label id="d2precip" font="font:SmallSystemFont" color="0x757575FF" width="156" horizAlign="right" translation="[0, 68]" />
+      </Group>
+      <Group id="day3" translation="[492, 0]">
+        <Label id="d3title" font="font:SmallSystemFont" color="0x9E9E9EFF" width="156" horizAlign="right" />
+        <Label id="d3temps" font="font:SmallSystemFont" color="0xE0E0E0FF" width="156" horizAlign="right" translation="[0, 34]" />
+        <Label id="d3precip" font="font:SmallSystemFont" color="0x757575FF" width="156" horizAlign="right" translation="[0, 68]" />
+      </Group>
+      <Group id="day4" translation="[656, 0]">
+        <Label id="d4title" font="font:SmallSystemFont" color="0x9E9E9EFF" width="156" horizAlign="right" />
+        <Label id="d4temps" font="font:SmallSystemFont" color="0xE0E0E0FF" width="156" horizAlign="right" translation="[0, 34]" />
+        <Label id="d4precip" font="font:SmallSystemFont" color="0x757575FF" width="156" horizAlign="right" translation="[0, 68]" />
+      </Group>
+    </Group>
+  </children>
+</component>

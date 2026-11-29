@@ -1,0 +1,65 @@
+function rcParseWeather(body as string) as object
+    failed = { ok: false, error: "Empty body" }
+    if body = invalid or body = "" then return failed
+    parsed = ParseJson(body)
+    if parsed = invalid or type(parsed) <> "roAssociativeArray"
+        failed.error = "Malformed JSON"
+        return failed
+    end if
+    current = parsed.current
+    if current = invalid
+        failed.error = "Missing current weather"
+        return failed
+    end if
+    forecast = []
+    daily = parsed.daily
+    if daily <> invalid and daily.time <> invalid
+        count = daily.time.Count()
+        for i = 0 to count - 1
+            forecast.Push({
+                date: daily.time[i],
+                code: daily.weather_code[i],
+                high: daily.temperature_2m_max[i],
+                low: daily.temperature_2m_min[i],
+                precip: daily.precipitation_probability_max[i]
+            })
+        end for
+    end if
+    return {
+        ok: true,
+        error: "",
+        temperature: current.temperature_2m,
+        feelsLike: current.apparent_temperature,
+        code: current.weather_code,
+        condition: rcWeatherText(current.weather_code),
+        wind: current.wind_speed_10m,
+        isDay: current.is_day,
+        observedAt: current.time,
+        forecast: forecast
+    }
+end function
+
+function rcParseRiver(body as string) as object
+    failed = { ok: false, error: "Empty body" }
+    if body = invalid or body = "" then return failed
+    parsed = ParseJson(body)
+    if parsed = invalid or type(parsed) <> "roAssociativeArray"
+        failed.error = "Malformed JSON"
+        return failed
+    end if
+    if parsed.latest = invalid
+        failed.error = parsed.error
+        if failed.error = invalid or failed.error = "" then failed.error = "River JSON has no latest value"
+        return failed
+    end if
+    return {
+        ok: true,
+        error: "",
+        generatedAt: parsed.generatedAt,
+        stationName: parsed.stationName,
+        siteId: parsed.siteId,
+        latest: parsed.latest,
+        trend: parsed.trend,
+        trendDeltaFt: parsed.trendDeltaFt
+    }
+end function

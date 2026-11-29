@@ -3,6 +3,9 @@
 name: Update River Data
 
 on:
+  push:
+    branches:
+      - main
   schedule:
     # Once an hour, off the top of the hour so this does not stampede with other jobs.
     - cron: "17 * * * *"

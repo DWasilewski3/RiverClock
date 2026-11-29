@@ -10,25 +10,20 @@ function round2(value) {
   return Number(value.toFixed(2));
 }
 
-function parseUsgs(payload) {
-  const seriesList = payload && payload.value && payload.value.timeSeries;
-  if (!Array.isArray(seriesList) || seriesList.length === 0) {
-    return { ok: false, error: "USGS response has no time series", points: [] };
-  }
+function parameterCode(series) {
+  const codes = series && series.variable && series.variable.variableCode;
+  if (!Array.isArray(codes) || codes.length === 0 || !codes[0].value) return null;
+  return String(codes[0].value);
+}
 
-  const series = seriesList[0];
-  const stationName = series.sourceInfo && series.sourceInfo.siteName ? series.sourceInfo.siteName : null;
-  const siteCode = series.sourceInfo && series.sourceInfo.siteCode && series.sourceInfo.siteCode[0];
-  const siteId = siteCode && siteCode.value ? siteCode.value : null;
+function parseSeriesPoints(series) {
   const noDataValue = Number(series.variable && series.variable.noDataValue);
-  const unit = (series.variable && series.variable.unit && series.variable.unit.unitCode) || "ft";
+  const unit = (series.variable && series.variable.unit && series.variable.unit.unitCode) || "";
   const raw = series.values && series.values[0] && series.values[0].value;
-
-  const base = { stationName, siteId, unit, noDataValue, points: [] };
+  const code = parameterCode(series);
   if (!Array.isArray(raw) || raw.length === 0) {
-    return { ok: false, error: "USGS series is empty", ...base };
+    return { ok: false, error: "USGS series is empty", parameterCode: code, unit, noDataValue, points: [] };
   }
-
   const points = [];
   for (const row of raw) {
     const value = Number(row.value);
@@ -39,11 +34,96 @@ function parseUsgs(payload) {
     points.push({ t: row.dateTime, v: round2(value), qualifier });
   }
   points.sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
-
   if (points.length === 0) {
-    return { ok: false, error: "USGS series has no usable gage height values", ...base };
+    return { ok: false, error: "USGS series has no usable gage height values", parameterCode: code, unit, noDataValue, points: [] };
   }
-  return { ok: true, ...base, points };
+  return { ok: true, parameterCode: code, unit, noDataValue, points };
+}
+
+function parseUsgs(payload) {
+  const seriesList = payload && payload.value && payload.value.timeSeries;
+  if (!Array.isArray(seriesList) || seriesList.length === 0) {
+    return { ok: false, error: "USGS response has no time series", points: [], parameters: {} };
+  }
+
+  const parameters = {};
+  for (const series of seriesList) {
+    const parsed = parseSeriesPoints(series);
+    if (parsed.parameterCode && parsed.ok) {
+      parameters[parsed.parameterCode] = { unit: parsed.unit, points: parsed.points };
+    }
+  }
+
+  const series = seriesList[0];
+  const stationName = series.sourceInfo && series.sourceInfo.siteName ? series.sourceInfo.siteName : null;
+  const siteCode = series.sourceInfo && series.sourceInfo.siteCode && series.sourceInfo.siteCode[0];
+  const siteId = siteCode && siteCode.value ? siteCode.value : null;
+  const first = parseSeriesPoints(series);
+  const base = {
+    stationName,
+    siteId,
+    unit: first.unit || "ft",
+    noDataValue: first.noDataValue,
+    points: first.points,
+    parameters,
+  };
+  if (!first.ok) return { ok: false, error: first.error, ...base };
+  return { ok: true, ...base };
+}
+
+function celsiusToFahrenheit(value) {
+  return round2(value * 9 / 5 + 32);
+}
+
+function temperatureToFahrenheit(points, unit) {
+  const code = String(unit || "").toLowerCase();
+  const alreadyF = code.includes("f") && !code.includes("c");
+  return points.map((point) => ({
+    t: point.t,
+    v: alreadyF ? point.v : celsiusToFahrenheit(point.v),
+  }));
+}
+
+// Full series for the on-TV chart. Gage height stays in feet. Water
+// temperature is stored in Fahrenheit. Discharge stays in ft3/s.
+function buildDisplayRiver(payload, { generatedAt = new Date().toISOString() } = {}) {
+  const parsed = parseUsgs(payload);
+  const parameters = parsed.parameters || {};
+  const gage = parameters["00065"] || (parsed.ok ? { unit: parsed.unit, points: parsed.points } : null);
+  if (!gage || !Array.isArray(gage.points) || gage.points.length === 0) {
+    return {
+      generatedAt,
+      stationName: parsed.stationName || null,
+      siteId: parsed.siteId || null,
+      latest: null,
+      trend: null,
+      trendDeltaFt: null,
+      points: [],
+      discharge: [],
+      waterTemperature: [],
+      error: parsed.error || "USGS response has no gage height",
+    };
+  }
+  const trend = computeTrend(gage.points);
+  const latest = gage.points[gage.points.length - 1];
+  const discharge = parameters["00060"];
+  const temperature = parameters["00010"];
+  return {
+    generatedAt,
+    stationName: parsed.stationName,
+    siteId: parsed.siteId,
+    latest: {
+      value: latest.v,
+      unit: gage.unit || "ft",
+      time: latest.t,
+      qualifier: latest.qualifier,
+    },
+    trend: trend.trend,
+    trendDeltaFt: trend.trendDeltaFt,
+    points: gage.points.map(({ t, v }) => ({ t, v })),
+    discharge: discharge ? discharge.points.map(({ t, v }) => ({ t, v })) : [],
+    waterTemperature: temperature ? temperatureToFahrenheit(temperature.points, temperature.unit) : [],
+  };
 }
 
 function computeTrend(points, threshold = STEADY_THRESHOLD_FT) {
@@ -189,6 +269,8 @@ function assertPublishable(river) {
 module.exports = {
   round2,
   parseUsgs,
+  buildDisplayRiver,
+  celsiusToFahrenheit,
   computeTrend,
   downsample,
   buildRiverJson,

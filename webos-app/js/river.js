@@ -25,14 +25,12 @@ function rcParseRiver(body) {
       siteId: parsed.siteId,
       latest: parsed.latest,
       trend: parsed.trend,
-      trendDeltaFt: parsed.trendDeltaFt
+      trendDeltaFt: parsed.trendDeltaFt,
+      points: Array.isArray(parsed.points) ? parsed.points : [],
+      discharge: Array.isArray(parsed.discharge) ? parsed.discharge : [],
+      waterTemperature: Array.isArray(parsed.waterTemperature) ? parsed.waterTemperature : []
     }
   };
-}
-
-function rcCacheBuster(iso) {
-  if (!iso) return "0";
-  return String(iso).replace(/[-:.TZ+]/g, "");
 }
 
 function rcRenderRiver(data, stale) {
@@ -50,8 +48,7 @@ function rcRenderRiver(data, stale) {
     trend.textContent = "";
     trend.className = "trend";
     asOf.textContent = "";
-    chart.removeAttribute("src");
-    chart.classList.add("missing");
+    rcRenderRiverChart(chart, [], null, document.getElementById("river-legend"));
     return;
   }
   station.textContent = data.stationName || "River";
@@ -75,17 +72,8 @@ function rcRenderRiver(data, stale) {
     if (utc) when = rcFormatDetroitClock(utc);
   }
   asOf.textContent = when ? "as of " + when : "";
-  if (data.generatedAt) {
-    var next = RC_CONFIG.riverPngUrl + "?t=" + rcCacheBuster(data.generatedAt);
-    if (chart.getAttribute("src") !== next) {
-      chart.classList.remove("missing");
-      chart.onload = function () {
-        chart.classList.remove("missing");
-      };
-      chart.onerror = function () {
-        chart.classList.add("missing");
-      };
-      chart.src = next;
-    }
-  }
+  rcRenderRiverChart(chart, data.points || [], {
+    discharge: data.discharge || [],
+    waterTemperature: data.waterTemperature || []
+  }, document.getElementById("river-legend"));
 }

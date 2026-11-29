@@ -8,6 +8,7 @@
 </head>
 <body>
   <div id="stage">
+    <div id="moon" class="moon" aria-label="Moon phase"></div>
     <header class="top">
       <section id="clock" class="clock" aria-label="Clock">
         <div id="clock-time" class="time">--:--</div>
@@ -32,7 +33,16 @@
         <div id="river-asof" class="asof"></div>
         <div id="river-stale" class="stale" hidden>STALE</div>
       </div>
-      <img id="river-chart" alt="7-day gage height chart" width="1100" height="420">
+      <div class="graphs">
+        <div class="graph">
+          <div id="river-chart" class="chart" aria-label="7-day river history"></div>
+          <div id="river-legend" class="legend"></div>
+        </div>
+        <div class="precip">
+          <div id="precip-chart" class="chart" aria-label="Precipitation type"></div>
+          <div id="precip-legend" class="legend"></div>
+        </div>
+      </div>
     </section>
     <footer class="footer">
       <div class="attribution">Weather data by Open-Meteo.com</div>
@@ -44,6 +54,8 @@
   <script src="js/weatherCodes.js"></script>
   <script src="js/freshness.js"></script>
   <script src="js/clock.js"></script>
+  <script src="js/moon.js"></script>
+  <script src="js/charts.js"></script>
   <script src="js/screensaver.js"></script>
   <script src="js/weather.js"></script>
   <script src="js/river.js"></script>

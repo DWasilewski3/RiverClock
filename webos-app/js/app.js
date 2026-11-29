@@ -68,6 +68,7 @@ function rcRenderClock() {
   var now = Date.now();
   document.getElementById("clock-time").textContent = rcFormatDetroitClock(now);
   document.getElementById("clock-date").textContent = rcFormatDetroitDate(now);
+  rcRenderMoon(now);
 }
 
 function rcRenderPanels() {

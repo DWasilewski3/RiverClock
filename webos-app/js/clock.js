@@ -126,6 +126,41 @@ function rcShortWeekdayFromIsoDate(isoDate) {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+function rcFormatChartTick(utcMs) {
+  var parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: RC_CONFIG.timeZone,
+    weekday: "short",
+    hour: "numeric",
+    hour12: true
+  }).formatToParts(new Date(utcMs));
+  var weekday = "";
+  var hour = "";
+  var dayPeriod = "";
+  for (var i = 0; i < parts.length; i += 1) {
+    if (parts[i].type === "weekday") weekday = parts[i].value;
+    if (parts[i].type === "hour") hour = parts[i].value;
+    if (parts[i].type === "dayPeriod") dayPeriod = parts[i].value;
+  }
+  var suffix = dayPeriod ? dayPeriod.charAt(0).toLowerCase() : "";
+  return weekday + " " + hour + suffix;
+}
+
+function rcFormatHourTick(utcMs) {
+  var parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: RC_CONFIG.timeZone,
+    hour: "numeric",
+    hour12: true
+  }).formatToParts(new Date(utcMs));
+  var hour = "";
+  var dayPeriod = "";
+  for (var i = 0; i < parts.length; i += 1) {
+    if (parts[i].type === "hour") hour = parts[i].value;
+    if (parts[i].type === "dayPeriod") dayPeriod = parts[i].value;
+  }
+  var suffix = dayPeriod ? dayPeriod.charAt(0).toLowerCase() : "";
+  return hour + suffix;
+}
+
 function rcDetroitSeconds(utcMs) {
   var parts = new Intl.DateTimeFormat("en-US", {
     timeZone: RC_CONFIG.timeZone,

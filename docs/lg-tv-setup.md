@@ -2,7 +2,7 @@
 
 LG will not let this app replace the system screensaver. You open it from **Home, My Apps**. Once it is in front, it stays up and refuses the screensaver. It cannot stop the TV’s own auto-off timer. Turn that off in **Settings, General, System**: disable the sleep timer and Auto Power Off or Energy Saving auto-off. The name varies by firmware. **Home** or **Back** leaves the app.
 
-The computer is only needed to install. After that the TV needs its own internet for weather, UV, the moon, and sunrise and sunset. The river chart is a file inside the app, so it changes only when you install again.
+The computer is only needed to install. After that the TV needs its own internet. It reads weather, UV, the moon, sunrise and sunset, and the USGS gage itself, every 30 minutes. The river file inside the app is only the fallback until that first USGS read succeeds.
 
 Developer Mode lasts 1000 hours, about 42 days. When the timer runs out, webOS removes apps installed this way. Open Developer Mode and extend the session before that. There is no supported way to make the app launch by itself.
 
@@ -41,4 +41,4 @@ cd webos-app
 ./scripts/deploy.sh lgtv-bedroom
 ```
 
-The layout is a 1920×1080 stage scaled to the screen, so a 4K panel and a 1080p panel use the same build. This package is a webOS app. A Roku, Samsung, Fire TV, or Android TV cannot install it.
+The layout is a 1920×1080 stage scaled to the screen, so a 4K panel and a 1080p panel use the same build. This package is a webOS app. A Roku, Samsung, Fire TV, Android TV, or Apple TV cannot install it. Those sets have their own packages.

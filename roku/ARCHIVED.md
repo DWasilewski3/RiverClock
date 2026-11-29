@@ -1,5 +1,5 @@
-# Archived Roku channel
+# Roku channel
 
-This directory is the original Roku screensaver. It is kept so the BrightScript channel can still be built, but the display that runs on the LG TV is `webos-app/`.
+This directory is the BrightScript channel. The display with discharge, water temperature, precipitation, the moon, the sun, and UV is the LG app in `webos-app/`. Run that app on the TV for the full screen.
 
-The data job in `river-job/` and the GitHub Pages files are shared. If a URL, site id, or stale threshold changes, update `roku/source/config.bs` and `webos-app/js/config.js` together.
+The Roku channel reads USGS itself and draws the gage-height line on the device. It does not read GitHub Pages. Weather still comes from Open-Meteo. The site, coordinates, and stale thresholds are mirrored in `roku/source/config.bs` and `webos-app/js/config.js`.

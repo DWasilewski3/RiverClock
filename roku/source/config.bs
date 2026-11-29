@@ -1,17 +1,17 @@
 function rcConfig() as object
     return {
         siteId: "04125460",
-        latitude: 44.1933,
-        longitude: -85.7698,
+        latitude: 44.19334,
+        longitude: -85.769786,
         timeZone: "America/Detroit",
-        pagesBase: "https://dwasilewski3.github.io/RiverClock",
-        riverJsonUrl: "https://dwasilewski3.github.io/RiverClock/river.json",
-        riverPngUrl: "https://dwasilewski3.github.io/RiverClock/river.png",
-        weatherUrl: "https://api.open-meteo.com/v1/forecast?latitude=44.1933&longitude=-85.7698&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDetroit&forecast_days=5",
+        usgsUrl: "https://waterservices.usgs.gov/nwis/iv/?format=json&sites=04125460&parameterCd=00065&period=P7D",
+        userAgent: "RiverClock/1.0 (https://github.com/DWasilewski3/RiverClock; hourly gage-height display)",
+        weatherUrl: "https://api.open-meteo.com/v1/forecast?latitude=44.19334&longitude=-85.769786&timezone=America%2FDetroit&current=temperature_2m%2Capparent_temperature%2Cweather_code%2Cwind_speed_10m%2Cis_day&daily=weather_code%2Ctemperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=5",
         refreshSec: 1800,
         weatherStaleSec: 7200,
         riverStaleSec: 10800,
         requestTimeoutSec: 15,
+        riverTimeoutSec: 30,
         steadyThreshold: 0.05,
         registrySection: "RiverClock"
     }

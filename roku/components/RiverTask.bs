@@ -3,13 +3,18 @@ sub init()
 end sub
 
 sub rcFetchRiver()
-    http = rcHttpGet(m.top.url, m.top.timeoutSec)
-    response = { ok: false, status: http.status, error: http.error, body: http.body, data: invalid }
+    headers = {}
+    if m.top.userAgent <> invalid and m.top.userAgent <> ""
+        headers["User-Agent"] = m.top.userAgent
+    end if
+    http = rcHttpGet(m.top.url, m.top.timeoutSec, headers)
+    response = { ok: false, status: http.status, error: http.error, body: http.body, data: invalid, cacheBody: "" }
     if http.ok
-        parsed = rcParseRiver(http.body)
+        parsed = rcParseUsgs(http.body)
         if parsed.ok
             response.ok = true
             response.data = parsed
+            response.cacheBody = rcRiverCacheBody(parsed)
             response.error = ""
         else
             response.error = parsed.error

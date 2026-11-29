@@ -6,6 +6,7 @@
   <script type="text/brightscript" uri="pkg:/source/freshness.bs" />
   <script type="text/brightscript" uri="pkg:/source/format.bs" />
   <script type="text/brightscript" uri="pkg:/source/parse.bs" />
+  <script type="text/brightscript" uri="pkg:/source/usgs.bs" />
   <script type="text/brightscript" uri="pkg:/source/registry.bs" />
   <script type="text/brightscript" uri="pkg:/source/ui.bs" />
   <script type="text/brightscript" uri="pkg:/source/memory.bs" />

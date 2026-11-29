@@ -12,15 +12,16 @@ Automated coverage lives in `river-job` (`npm test`, 31 tests) and in the Rooibo
 - [ ] `river-job/out/river-gap.png` shows a break, not a line connecting across the hole.
 - [ ] `river-job/out/river-empty.png` says `No data` and the job did not throw.
 
-## Phase 3 — Pages
+## Phase 3 — Setup guide
+
+GitHub Pages hosts the setup guide. The LG app and the Roku channel do not request it, and the page is not a gage feed.
 
 - [ ] Repository is public.
 - [ ] Settings, Pages, Source is GitHub Actions.
-- [ ] Actions, Update River Data, Run workflow (site id `04125460`) finishes green.
-- [ ] `curl -I` on `river.json` is HTTP 200 and `content-type` includes `application/json`.
-- [ ] `curl -I` on `river.png` is HTTP 200 and `content-type` includes `image/png`.
-- [ ] `generatedAt` in `river.json` is within the last 90 minutes.
-- [ ] A run with site id `00000000` fails, and the previously published `river.json` is still the good file.
+- [ ] Actions, Publish setup guide, finishes green after a push to `main`.
+- [ ] The site shows the setup steps and the screen pictures.
+- [ ] The page links to the ZIP download, the USGS gage, the LG Developer account, and Open-Meteo.
+- [ ] The page does not request `waterservices.usgs.gov`.
 
 ## Phase 4 — device bring-up
 
@@ -36,8 +37,8 @@ Automated coverage lives in `river-job` (`npm test`, 31 tests) and in the Rooibo
 ## Phase 5 — data and failure
 
 - [ ] Sideload `roku/out/riverclock-tests.zip`. Rooibos reports the Detroit time, weather-code, parser, and backoff tests passing. Redeploy the real package afterward.
-- [ ] With Wi-Fi on, weather and river numbers appear within one refresh, and the chart image loads.
-- [ ] Turn Wi-Fi off, or block `api.open-meteo.com` and `dwasilewski3.github.io`. The last numbers remain and `STALE` is visible.
+- [ ] With Wi-Fi on, weather and river numbers appear within one refresh, and the gage-height line is drawn on the device.
+- [ ] Turn Wi-Fi off, or block `api.open-meteo.com` and `waterservices.usgs.gov`. The last numbers remain and `STALE` is visible.
 - [ ] Restore the network. Within one refresh cycle the `STALE` marker clears if the new data is fresh.
 - [ ] Footer still reads `Weather data by Open-Meteo.com`.
 
@@ -54,9 +55,9 @@ Automated coverage lives in `river-job` (`npm test`, 31 tests) and in the Rooibo
 - [ ] Leave it running 24 hours. Every few hours, note `chanperf` (port 8080) or the app's `channel available memory KB` line. Memory should not climb without bound.
 - [ ] Reboot the Roku. The screen comes back, uses the cache immediately, then refreshes.
 - [ ] Wake from idle. The screensaver starts again.
-- [ ] GitHub Pages or USGS outage: Actions fails, the old Pages files remain, the Roku shows the cache and `STALE` once the reading is older than 3 hours.
-- [ ] Open-Meteo outage: river still updates, weather shows the cache and `STALE`.
-- [ ] Call volume for a normal day is about 48 Open-Meteo calls and 24 USGS calls.
+- [ ] USGS outage: the channel shows the last cached reading and `STALE` once that reading is older than 3 hours. GitHub Pages is not involved.
+- [ ] Open-Meteo outage: the gage still updates, weather shows the cache and `STALE`.
+- [ ] Call volume for a normal day, per device, is about 48 Open-Meteo calls and 48 USGS calls.
 - [ ] `git grep` and `git log -S` show no real password, token, or API key. `roku/.env` is untracked.
 
 ## Notes

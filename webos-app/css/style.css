@@ -10,6 +10,23 @@ body {
   cursor: none;
 }
 
+html.present,
+html.present body { cursor: auto; }
+
+#present-fullscreen {
+  position: fixed;
+  z-index: 5;
+  top: 20px;
+  right: 20px;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: #4fc3f7;
+  color: #06202b;
+  font: 700 16px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  cursor: pointer;
+}
+
 #stage {
   position: absolute;
   left: 0;
@@ -24,8 +41,22 @@ body {
   background: #0b0f14;
 }
 
+#weather-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.18;
+  pointer-events: none;
+  transition: background 2s ease-in-out, opacity 2s ease-in-out;
+}
+
 .moon {
   position: absolute;
+  z-index: 1;
   left: 50%;
   top: 42px;
   width: 320px;
@@ -57,6 +88,8 @@ body {
 }
 
 .top {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 820px;
   column-gap: 40px;
@@ -136,6 +169,8 @@ body {
 }
 
 .river {
+  position: relative;
+  z-index: 1;
   align-self: end;
   min-height: 0;
 }
@@ -256,6 +291,8 @@ body {
 }
 
 .footer {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: end;

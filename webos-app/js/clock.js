@@ -60,7 +60,57 @@ function rcHasZone(iso) {
   return /(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(iso);
 }
 
-// ISO with an offset, or Open-Meteo Detroit wall time with no offset.
+function rcConfiguredTimeZone() {
+  var zone = typeof RC_CONFIG !== "undefined" && RC_CONFIG.timeZone;
+  return zone || "America/Detroit";
+}
+
+// Offset of a timezone at a UTC instant, in milliseconds. Positive when the
+// wall clock is ahead of UTC.
+function rcZoneOffsetMs(timeZone, utcMs) {
+  var dtf = new Intl.DateTimeFormat("en-US", {
+    timeZone: timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+  var map = {};
+  var pieces = dtf.formatToParts(new Date(utcMs));
+  for (var i = 0; i < pieces.length; i += 1) {
+    if (pieces[i].type !== "literal") map[pieces[i].type] = Number(pieces[i].value);
+  }
+  var hour = map.hour;
+  var day = map.day;
+  if (hour === 24) {
+    hour = 0;
+    day += 1;
+  }
+  var asUtc = Date.UTC(map.year, map.month - 1, day, hour, map.minute, map.second);
+  return asUtc - utcMs;
+}
+
+// Wall time with no offset, interpreted in the saved timezone.
+// America/Detroit keeps the same Eastern rules as the gage file.
+function rcWallToUtcMs(parts) {
+  var zone = rcConfiguredTimeZone();
+  if (zone === "America/Detroit") {
+    var wall = rcCivilToUnix(parts.year, parts.month, parts.day, parts.hour, parts.minute, parts.second);
+    var asEst = wall + 5 * 3600;
+    if (rcDetroitOffsetSeconds(asEst) === -5 * 3600) return asEst * 1000;
+    var asEdt = wall + 4 * 3600;
+    if (rcDetroitOffsetSeconds(asEdt) === -4 * 3600) return asEdt * 1000;
+    return asEst * 1000;
+  }
+  var utcGuess = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  var corrected = utcGuess - rcZoneOffsetMs(zone, utcGuess);
+  return utcGuess - rcZoneOffsetMs(zone, corrected);
+}
+
+// ISO with an offset, or Open-Meteo wall time with no offset.
 // Returns Unix milliseconds, or 0 when the string cannot be read.
 function rcIsoToUtcMs(iso) {
   if (typeof iso !== "string" || iso.length < 16) return 0;
@@ -70,12 +120,7 @@ function rcIsoToUtcMs(iso) {
   }
   var parts = rcParseIsoParts(iso);
   if (!parts) return 0;
-  var wall = rcCivilToUnix(parts.year, parts.month, parts.day, parts.hour, parts.minute, parts.second);
-  var asEst = wall + 5 * 3600;
-  if (rcDetroitOffsetSeconds(asEst) === -5 * 3600) return asEst * 1000;
-  var asEdt = wall + 4 * 3600;
-  if (rcDetroitOffsetSeconds(asEdt) === -4 * 3600) return asEdt * 1000;
-  return asEst * 1000;
+  return rcWallToUtcMs(parts);
 }
 
 function rcFormatDetroitClock(utcMs) {

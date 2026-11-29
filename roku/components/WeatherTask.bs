@@ -3,7 +3,7 @@ sub init()
 end sub
 
 sub rcFetchWeather()
-    http = rcHttpGet(m.top.url, m.top.timeoutSec)
+    http = rcHttpGet(m.top.url, m.top.timeoutSec, invalid)
     response = { ok: false, status: http.status, error: http.error, body: http.body, data: invalid }
     if http.ok
         parsed = rcParseWeather(http.body)

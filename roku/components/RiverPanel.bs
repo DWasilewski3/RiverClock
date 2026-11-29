@@ -27,9 +27,13 @@ sub onAsOf()
 end sub
 
 sub onChart()
-    if m.top.chartUri <> invalid and m.top.chartUri <> ""
-        m.top.findNode("chart").uri = m.top.chartUri
-    end if
+    uri = m.top.chartUri
+    if uri = invalid or uri = "" then return
+    q = Instr(1, uri, "?")
+    if q > 0 then uri = Left(uri, q - 1)
+    chart = m.top.findNode("chart")
+    chart.uri = ""
+    chart.uri = uri
 end sub
 
 sub onStale()

@@ -104,6 +104,52 @@ namespace tests
             m.assertEqual(badKept.data.temperature, 40)
         end sub
 
+        @describe("USGS gage")
+
+        @it("reads gage height, drops the no-data sentinel, and trends over 3 hours")
+        sub _()
+            body = "{""value"":{""timeSeries"":[{""sourceInfo"":{""siteName"":""PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI"",""siteCode"":[{""value"":""04125460""}]},""variable"":{""variableCode"":[{""value"":""00065""}],""unit"":{""unitCode"":""ft""},""noDataValue"":-999999},""values"":[{""value"":[{""value"":""4.00"",""qualifiers"":[""P""],""dateTime"":""2026-11-28T14:00:00.000-05:00""},{""value"":""-999999"",""qualifiers"":[""P""],""dateTime"":""2026-11-28T15:00:00.000-05:00""},{""value"":""4.10"",""qualifiers"":[""P""],""dateTime"":""2026-11-28T17:00:00.000-05:00""}]}]}]}}"
+            parsed = rcParseUsgs(body)
+            m.assertTrue(parsed.ok)
+            m.assertEqual(parsed.stationName, "PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI")
+            m.assertEqual(parsed.siteId, "04125460")
+            m.assertEqual(parsed.points.Count(), 2)
+            m.assertEqual(rcFormatNumber(parsed.latest.value, 2), "4.10")
+            m.assertEqual(parsed.trend, "rising")
+            m.assertEqual(rcFormatNumber(parsed.trendDeltaFt, 2), "0.10")
+            cached = rcParseRiver(rcRiverCacheBody(parsed))
+            m.assertTrue(cached.ok)
+            m.assertEqual(rcFormatNumber(cached.latest.value, 2), "4.10")
+            m.assertEqual(cached.trend, "rising")
+            m.assertEqual(Instr(1, rcRiverCacheBody(parsed), "points"), 0)
+        end sub
+
+        @it("rejects an empty USGS body")
+        sub _()
+            parsed = rcParseUsgs("")
+            m.assertFalse(parsed.ok)
+            m.assertEqual(parsed.error, "Empty body")
+            missing = rcParseUsgs("{""value"":{}}")
+            m.assertFalse(missing.ok)
+            m.assertEqual(missing.error, "USGS response has no time series")
+        end sub
+
+        @it("pads a flat gage to half a foot and splits a gap longer than 72 minutes")
+        sub _()
+            flat = [{ v: 4.0 }, { v: 4.0 }]
+            bounds = rcGageYBounds(flat)
+            m.assertEqual(rcFormatNumber(bounds.min, 2), "3.70")
+            m.assertEqual(rcFormatNumber(bounds.max, 2), "4.30")
+            wide = [{ v: 1.0 }, { v: 3.0 }]
+            wideBounds = rcGageYBounds(wide)
+            m.assertEqual(rcFormatNumber(wideBounds.min, 2), "0.80")
+            m.assertEqual(rcFormatNumber(wideBounds.max, 2), "3.20")
+            series = [{ u: 0, v: 1.0 }, { u: 15 * 60, v: 1.1 }, { u: 15 * 60 + 80 * 60, v: 1.2 }]
+            m.assertEqual(rcGageSegmentCount(series), 2)
+            close = [{ u: 0, v: 1.0 }, { u: 60 * 60, v: 1.1 }]
+            m.assertEqual(rcGageSegmentCount(close), 1)
+        end sub
+
         @describe("refresh backoff")
 
         @it("waits 1, 2, 4, 8, then 30 minutes and resets after success")

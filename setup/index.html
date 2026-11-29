@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RiverClock setup</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>Set up RiverClock</h1>
+    <p class="lede">Choose a river, then show the clock on this computer or install it on a TV. The clock reads USGS and the weather itself. This screen does not use an account key or tracking.</p>
+    <p class="note">This cannot be the lock screen. On a Mac, locking still shows Apple’s lock screen. On Windows, locking still shows the Windows lock screen. RiverClock can open after you sign in, while the computer is unlocked.</p>
+
+    <section>
+      <h2>1. Choose the river</h2>
+      <p class="hint" id="current">Loading the current river.</p>
+      <div class="actions">
+        <button id="use-pine" type="button">Use Pine River at High School Bridge</button>
+      </div>
+      <form id="search-form">
+        <div class="row">
+          <div>
+            <label for="state">State</label>
+            <select id="state" name="state"></select>
+          </div>
+          <div>
+            <label for="name">River or bridge</label>
+            <input id="name" name="name" value="pine" autocomplete="off">
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit">Search USGS</button>
+        </div>
+      </form>
+      <p class="status" id="search-status"></p>
+      <ul class="results" id="results"></ul>
+    </section>
+
+    <section id="next" class="hidden">
+      <h2>2. Where should it run?</h2>
+      <p id="chosen"></p>
+      <div class="actions">
+        <a class="button" id="show-computer" href="/clock/?present=1">Show on this computer</a>
+        <button class="quiet" id="show-tvs" type="button">Set up a TV</button>
+      </div>
+      <div id="computer-help">
+        <h3>After you sign in</h3>
+        <p>Mac: System Settings, General, Login Items. Add <code>Start RiverClock.command</code>. The clock opens after you sign in. It does not replace Apple’s lock screen.</p>
+        <p>Windows: Press Windows+R, type <code>shell:startup</code>, and put a shortcut to <code>Start RiverClock.bat</code> in that folder. The clock opens after you sign in. It does not replace the Windows lock screen.</p>
+      </div>
+    </section>
+
+    <section id="tvs" class="hidden">
+      <h2>3. Install on a TV</h2>
+      <div class="card">
+        <h3>LG webOS</h3>
+        <p>The full screen. You need a free <a href="https://webostv.developer.lge.com/">LG Developer account</a>, the Developer Mode app, and the TV and computer on the same network. Developer Mode lasts about 42 days. Turn on Dev Mode Status, leave Key Server on, and keep the IP and 6-character passphrase nearby.</p>
+        <label for="device">Device name</label>
+        <input id="device" value="lgtv">
+        <div class="actions">
+          <button id="install-lg" type="button">Open the LG install</button>
+        </div>
+        <p class="status" id="lg-status"></p>
+      </div>
+      <div class="card">
+        <h3>Roku</h3>
+        <p>Gage height only. Enable developer mode on the Roku and use the password it shows. The developer site is <a href="https://developer.roku.com/">developer.roku.com</a>.</p>
+        <label for="roku-ip">Roku IP address</label>
+        <input id="roku-ip" placeholder="192.168.1.10" autocomplete="off">
+        <label for="roku-password">Developer password</label>
+        <input id="roku-password" type="password" autocomplete="off">
+        <div class="actions">
+          <button id="install-roku" type="button">Open the Roku install</button>
+        </div>
+        <p class="status" id="roku-status"></p>
+      </div>
+      <div class="card">
+        <h3>Samsung</h3>
+        <p>The full screen, as its own widget. Install <a href="https://developer.tizen.org/development/tizen-studio/download">Tizen Studio</a> and create a Samsung certificate. This does not replace the Samsung screensaver.</p>
+        <div class="actions">
+          <button id="install-samsung" type="button">Open the Samsung install</button>
+        </div>
+        <p class="status" id="samsung-status"></p>
+      </div>
+      <div class="card">
+        <h3>Android TV</h3>
+        <p>The full screen, as its own app. Connect the TV with adb. This does not replace the Android screensaver.</p>
+        <label for="android-ip">TV IP address, if adb is not already connected</label>
+        <input id="android-ip" placeholder="192.168.1.20" autocomplete="off">
+        <div class="actions">
+          <button id="install-android" type="button">Open the Android TV install</button>
+        </div>
+        <p class="status" id="android-status"></p>
+      </div>
+      <div class="card">
+        <h3>Fire TV</h3>
+        <p>The full screen, as its own app. In Settings, My Fire TV, Developer Options, turn ADB debugging on. This does not replace the Fire TV screensaver.</p>
+        <label for="fire-ip">Fire TV IP address</label>
+        <input id="fire-ip" placeholder="192.168.1.30" autocomplete="off">
+        <div class="actions">
+          <button id="install-fire" type="button">Open the Fire TV install</button>
+        </div>
+        <p class="status" id="fire-status"></p>
+      </div>
+      <div class="card">
+        <h3>Apple TV</h3>
+        <p>The full screen, as its own tvOS app. Xcode builds it. Sign in with an Apple ID and run it on the Apple TV. This is not an App Store submission, and it does not replace the Apple TV screensaver.</p>
+        <div class="actions">
+          <button id="install-apple" type="button">Open the Apple TV project</button>
+        </div>
+        <p class="status" id="apple-status"></p>
+      </div>
+    </section>
+  </main>
+  <script>
+    var states = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+    var stateSelect = document.getElementById("state");
+    states.forEach(function (code) {
+      var option = document.createElement("option");
+      option.value = code;
+      option.textContent = code;
+      if (code === "MI") option.selected = true;
+      stateSelect.appendChild(option);
+    });
+
+    function setStatus(id, message, ok) {
+      var node = document.getElementById(id);
+      node.textContent = message || "";
+      node.className = "status" + (ok ? " ok" : "");
+    }
+
+    function showNext(site) {
+      document.getElementById("next").classList.remove("hidden");
+      document.getElementById("chosen").textContent = site.name + " (" + site.siteId + "), weather timezone " + site.timeZone + ".";
+    }
+
+    function saveSite(site) {
+      setStatus("search-status", "Saving " + site.name + "…", true);
+      return fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(site)
+      }).then(function (response) {
+        return response.json().then(function (body) {
+          if (!response.ok) throw new Error(body.error || "Could not save");
+          setStatus("search-status", "Saved.", true);
+          showNext(body.site);
+        });
+      }).catch(function (error) {
+        setStatus("search-status", error.message || "Could not save");
+      });
+    }
+
+    fetch("/api/platforms").then(function (response) { return response.json(); }).then(function (body) {
+      var current = body.current || {};
+      document.getElementById("current").textContent = current.siteId
+        ? "This copy is set to USGS " + current.siteId + " in " + current.timeZone + "."
+        : "No river is saved yet.";
+    });
+
+    document.getElementById("use-pine").addEventListener("click", function () {
+      fetch("/api/platforms").then(function (response) { return response.json(); }).then(function (body) {
+        saveSite(body.defaultSite);
+      });
+    });
+
+    document.getElementById("search-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var state = stateSelect.value;
+      var name = document.getElementById("name").value.trim();
+      setStatus("search-status", "Searching…", true);
+      document.getElementById("results").textContent = "";
+      fetch("/api/search?state=" + encodeURIComponent(state) + "&name=" + encodeURIComponent(name))
+        .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body }; }); })
+        .then(function (result) {
+          if (!result.ok) throw new Error(result.body.error || "Search failed");
+          var sites = result.body.sites || [];
+          setStatus("search-status", sites.length ? sites.length + " sites." : "No gage-height sites matched.", sites.length > 0);
+          var list = document.getElementById("results");
+          sites.forEach(function (site) {
+            var item = document.createElement("li");
+            var button = document.createElement("button");
+            button.type = "button";
+            button.appendChild(document.createTextNode(site.name));
+            var detail = document.createElement("small");
+            detail.textContent = "USGS " + site.siteId;
+            button.appendChild(detail);
+            button.addEventListener("click", function () { saveSite(site); });
+            item.appendChild(button);
+            list.appendChild(item);
+          });
+        })
+        .catch(function (error) {
+          setStatus("search-status", error.message || "Search failed");
+        });
+    });
+
+    document.getElementById("show-tvs").addEventListener("click", function () {
+      document.getElementById("tvs").classList.remove("hidden");
+      document.getElementById("tvs").scrollIntoView({ behavior: "smooth" });
+    });
+
+    function install(platform, body, statusId) {
+      body.platform = platform;
+      setStatus(statusId, "Opening the install…", true);
+      fetch("/api/install", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).then(function (response) {
+        return response.json().then(function (payload) {
+          if (!response.ok) throw new Error(payload.error || "Install did not start");
+          setStatus(statusId, payload.message, true);
+        });
+      }).catch(function (error) {
+        setStatus(statusId, error.message || "Install did not start");
+      });
+    }
+
+    document.getElementById("install-lg").addEventListener("click", function () {
+      install("lg", { device: document.getElementById("device").value.trim() || "lgtv" }, "lg-status");
+    });
+    document.getElementById("install-roku").addEventListener("click", function () {
+      install("roku", {
+        ip: document.getElementById("roku-ip").value.trim(),
+        password: document.getElementById("roku-password").value
+      }, "roku-status");
+    });
+    document.getElementById("install-samsung").addEventListener("click", function () {
+      install("samsung", {}, "samsung-status");
+    });
+    document.getElementById("install-android").addEventListener("click", function () {
+      install("androidtv", { ip: document.getElementById("android-ip").value.trim() }, "android-status");
+    });
+    document.getElementById("install-fire").addEventListener("click", function () {
+      install("firetv", { ip: document.getElementById("fire-ip").value.trim() }, "fire-status");
+    });
+    document.getElementById("install-apple").addEventListener("click", function () {
+      install("appletv", {}, "apple-status");
+    });
+  </script>
+</body>
+</html>

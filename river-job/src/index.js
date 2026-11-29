@@ -22,7 +22,7 @@ function pagesIndexHtml() {
 </head>
 <body>
   <h1>RiverClock</h1>
-  <p>Hourly gage-height data for the Roku screen. This page does not use cookies or tracking.</p>
+  <p>A gage-height snapshot from the last time this job ran. The TV apps do not read this page. They request USGS directly. This page does not use cookies or tracking.</p>
   <p><a href="river.json">river.json</a></p>
   <img src="river.png" alt="Seven day gage height" width="1100" height="420">
 </body>

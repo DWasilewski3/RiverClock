@@ -3,7 +3,7 @@
 ' official docs deprecate it as of Roku OS 16, and these public APIs do not need
 ' a Roku client certificate.
 
-function rcHttpGet(url as string, timeoutSec as integer) as object
+function rcHttpGet(url as string, timeoutSec as integer, headers as object) as object
     result = { ok: false, status: 0, body: "", error: "" }
     if url = invalid or url = ""
         result.error = "Missing URL"
@@ -19,6 +19,7 @@ function rcHttpGet(url as string, timeoutSec as integer) as object
     xfer.EnablePeerVerification(true)
     xfer.EnableHostVerification(true)
     xfer.SetUrl(url)
+    if headers <> invalid then xfer.SetHeaders(headers)
     xfer.SetMinimumTransferRate(1, timeoutSec)
     xfer.RetainBodyOnError(true)
     port = CreateObject("roMessagePort")

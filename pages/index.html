@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RiverClock setup</title>
+  <meta name="description" content="How to put the RiverClock sleep screen on an LG TV. No account keys, no paid host, and the TV reads the river itself.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top">RiverClock</a>
+      <nav>
+        <a href="#see">The screen</a>
+        <a href="#code">Get the code</a>
+        <a href="#computer">On your computer</a>
+        <a href="#river">The river</a>
+        <a href="#lg">LG TV</a>
+        <a href="#other">Other TVs</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <div class="wrap">
+      <section class="hero">
+        <h1>A quiet river clock for the TV.</h1>
+        <p class="lede">RiverClock is a dark sleep screen for the Pine River gage near Hoxeyville, Michigan. Open it from <strong>Home, My Apps</strong>. While it is in front, it refuses the LG screensaver. It cannot turn off the TV’s own auto-off timer, so that timer has to be switched off in Settings.</p>
+        <figure class="shot">
+          <img src="screenshots/screen.png" alt="RiverClock at night: 9:32 PM, a waning gibbous moon, 35 degrees and clear, and the Pine River at 3.94 feet.">
+        </figure>
+        <p class="caption">The screen on a computer preview. The TV shows the same layout, scaled to the panel.</p>
+      </section>
+
+      <section id="see">
+        <h2>What you will see</h2>
+        <div class="features">
+          <article>
+            <h3>Clock</h3>
+            <p>Time and date in America/Detroit, top left. It updates on the minute.</p>
+          </article>
+          <article>
+            <h3>Moon or sun</h3>
+            <p>At night, the moon phase and the next sunrise. During the day, a sun, the UV index, and the next sunset.</p>
+          </article>
+          <article>
+            <h3>Weather</h3>
+            <p>Temperature, feels-like, wind, and five days of high, low, and rain chance. Weather data by Open-Meteo.</p>
+          </article>
+          <article>
+            <h3>River and forecast</h3>
+            <p>A week of gage height, discharge, and water temperature, plus the next 24 hours of rain, snow, temperature, and wind.</p>
+          </article>
+        </div>
+        <figure class="shot">
+          <img src="screenshots/charts.png" alt="Pine River at 3.94 feet, steady, with a week-long chart and a precipitation forecast beside it.">
+        </figure>
+        <p class="caption">Blue is gage height, gold is discharge, pink is water temperature. The forecast uses separate colors for rain, temperature, and wind.</p>
+        <p>If a reading cannot be refreshed, the last good numbers stay and <strong>STALE</strong> appears in amber. The picture shifts a few pixels every five minutes.</p>
+      </section>
+
+      <section id="code">
+        <h2>Get the code</h2>
+        <p>The computer needs the app files once, to install them on the TV. After that, the TV updates the river and the weather by itself. You do not need git.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/DWasilewski3/RiverClock/archive/refs/heads/main.zip">Download ZIP</a>
+          <a class="button quiet" href="https://github.com/DWasilewski3/RiverClock">View on GitHub</a>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="num">1</span>
+            <div>
+              <strong>Unzip the download.</strong>
+              <p>You will get a folder named <code>RiverClock-main</code>. Leave it somewhere you can find, such as Documents.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <div>
+              <strong>Install Node.js only if you are putting it on a TV.</strong>
+              <p>The computer clock does not need it. The LG and Roku install commands do. Get the current version from <a href="https://nodejs.org/">nodejs.org</a>.</p>
+            </div>
+          </li>
+        </ol>
+        <p>If you already use git, this is the same folder:</p>
+        <pre><code>git clone https://github.com/DWasilewski3/RiverClock.git</code></pre>
+      </section>
+
+      <section id="computer">
+        <h2>On your computer</h2>
+        <p>Double-click <code>Start RiverClock.command</code> on a Mac, or <code>Start RiverClock.bat</code> on Windows. The first time, the Mac may ask you to allow it in System Settings, Privacy and Security. If Python is missing, the window sends you to <a href="https://www.python.org/downloads/">python.org</a>.</p>
+        <p>The setup screen searches USGS for a gage, then saves that river. Pine River at High School Bridge is the offered default. After that you can show the clock on this computer, or open the install for an LG, Roku, Samsung, Android TV, Fire TV, or Apple TV.</p>
+        <p>Mac: after you sign in, the starter can open from System Settings, General, Login Items. Windows: press Windows+R, type <code>shell:startup</code>, and put a shortcut to the starter in that folder. The clock then opens while the computer is signed in.</p>
+        <p class="note">This cannot be the lock screen. Locking a Mac still shows Apple’s lock screen. Locking Windows still shows the Windows lock screen. A screensaver is a separate feature, and this download does not add one.</p>
+      </section>
+
+      <section id="river">
+        <h2>This river</h2>
+        <p>The app is built for USGS site <strong>04125460</strong>, Pine River at High School Bridge near Hoxeyville. Weather uses the bridge coordinates, 44.1933, -85.7698.</p>
+        <div class="actions">
+          <a class="button" href="https://waterdata.usgs.gov/monitoring-location/USGS-04125460/">This gage on USGS</a>
+          <a class="button quiet" href="https://dashboard.waterdata.usgs.gov/">Find another site</a>
+        </div>
+        <p class="note">The TV app has no picker. On the computer, the setup screen searches USGS and writes the chosen site into the app before you install it. Until you do that, every TV shows Pine River.</p>
+      </section>
+
+      <section id="lg">
+        <h2>Put it on an LG TV</h2>
+        <p>You need a free <a href="https://webostv.developer.lge.com/">LG Developer account</a>, the Developer Mode app from the LG Content Store, and the TV and computer on the same network. LG’s own steps for the Developer Mode app are <a href="https://webostv.developer.lge.com/develop/getting-started/developer-mode-app">here</a>.</p>
+        <p>Developer Mode lasts about 42 days. When it runs out, webOS deletes the app. Extend the session in the Developer Mode app before that. The app does not start by itself. Open it from <strong>Home, My Apps</strong> each time you want the sleep screen.</p>
+        <ol class="steps">
+          <li>
+            <span class="num">1</span>
+            <div>
+              <strong>On the TV, install Developer Mode.</strong>
+              <p>Open the Content Store, install Developer Mode, sign in, turn <strong>Dev Mode Status</strong> on, and let the TV reboot.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">2</span>
+            <div>
+              <strong>Write down the IP and the passphrase.</strong>
+              <p>Open Developer Mode again. Leave <strong>Key Server</strong> on. Note the TV’s IP address and the 6-character passphrase.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">3</span>
+            <div>
+              <strong>On the computer, add the TV.</strong>
+              <p>Open Terminal. Go into the unzipped folder, then run:</p>
+              <pre><code>npm install -g @webos-tools/cli
+ares-setup-device</code></pre>
+              <p>Choose <code>add</code>. Name it <code>lgtv</code>. Port <code>9922</code>. User <code>prisoner</code>. No password. Set it as the default.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">4</span>
+            <div>
+              <strong>Install and open the app.</strong>
+              <p>Type the passphrase exactly as the TV shows it.</p>
+              <pre><code>ares-novacom --device lgtv --getkey
+ares-device --system-info --device lgtv
+cd webos-app
+./scripts/deploy.sh lgtv</code></pre>
+            </div>
+          </li>
+          <li>
+            <span class="num">5</span>
+            <div>
+              <strong>Keep the panel on.</strong>
+              <p>Settings, General, System. Turn off the sleep timer, and turn off Auto Power Off or Energy Saving auto-off. <strong>Home</strong> or <strong>Back</strong> leaves the app.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="card spaced">
+          <h3>A second LG</h3>
+          <p>Use a different name, such as <code>lgtv-bedroom</code>. Each TV has its own IP, passphrase, and 42-day timer. A 1080p set and a 4K set use the same install.</p>
+        </div>
+      </section>
+
+      <section id="other">
+        <h2>Other TVs</h2>
+        <div class="features">
+          <article>
+            <h3>Roku</h3>
+            <p>The Roku channel can show a live gage-height line. It is a separate install, and it does not show discharge, water temperature, precipitation, the moon, the sun, or UV. Those are on the full-screen apps. Roku’s developer site is <a href="https://developer.roku.com/">developer.roku.com</a>.</p>
+          </article>
+          <article>
+            <h3>Samsung</h3>
+            <p>The same full screen, in its own Tizen widget. Install <a href="https://developer.tizen.org/development/tizen-studio/download">Tizen Studio</a>, create a Samsung certificate, and double-click the starter in the download. It does not replace the Samsung screensaver.</p>
+          </article>
+          <article>
+            <h3>Android TV and Fire TV</h3>
+            <p>Each has its own app. Android TV is one install file. Fire TV is a different install file. Turn on ADB debugging and use the starter. Neither app replaces that TV’s screensaver.</p>
+          </article>
+          <article>
+            <h3>Apple TV</h3>
+            <p>The same full screen, in its own tvOS app. Open it from Xcode and run it with an Apple ID. That is not an App Store submission, and it does not replace the Apple TV screensaver.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="feedback">
+        <h2>Testing and feedback</h2>
+        <p>Not every platform and feature has been thoroughly tested. Feedback, <a href="https://github.com/DWasilewski3/RiverClock/issues">issues</a>, and <a href="https://github.com/DWasilewski3/RiverClock/pulls">pull requests</a> are welcome.</p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. River readings come from <a href="https://waterdata.usgs.gov/monitoring-location/USGS-04125460/">USGS</a> on the TV. This page does not use cookies or tracking.</p>
+      <p><a href="https://github.com/DWasilewski3/RiverClock">Source on GitHub</a> · <a href="https://webostv.developer.lge.com/">LG Developer</a> · <a href="https://dashboard.waterdata.usgs.gov/">USGS water map</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -75,6 +75,9 @@ function rcRenderPanels() {
   rcRenderWeather(rcWeatherState && rcWeatherState.data, rcDataIsStale(rcWeatherState, "weather"));
   rcRenderRiver(rcRiverState && rcRiverState.data, rcDataIsStale(rcRiverState, "river"));
   rcUpdateFooter();
+  if (typeof rcUpdateWeatherBackground === "function") {
+    rcUpdateWeatherBackground(rcWeatherState && rcWeatherState.data);
+  }
 }
 
 function rcUpdateFooter() {
@@ -119,13 +122,14 @@ function rcOnRefresh() {
   }
 }
 
-function rcFetchText(url) {
+function rcFetchText(url, timeoutSec) {
+  var seconds = timeoutSec || RC_CONFIG.requestTimeoutSec;
   var controller = typeof AbortController === "function" ? new AbortController() : null;
   var timer = null;
   if (controller) {
     timer = setTimeout(function () {
       controller.abort();
-    }, RC_CONFIG.requestTimeoutSec * 1000);
+    }, seconds * 1000);
   }
   return fetch(url, {
     cache: "no-store",
@@ -166,13 +170,35 @@ function rcFinishWeather(result) {
 function rcStartRiver() {
   if (rcRiverBusy) return false;
   rcRiverBusy = true;
-  rcFetchText(RC_CONFIG.riverJsonUrl).then(function (body) {
-    var parsed = rcParseRiver(body);
-    rcFinishRiver(parsed.ok ? { ok: true, data: parsed.data, body: body } : { ok: false, error: parsed.error });
+  rcFetchText(RC_CONFIG.usgsUrl, RC_CONFIG.riverTimeoutSec).then(function (body) {
+    var display = rcParseUsgsDisplay(body);
+    if (!display.latest) {
+      rcFinishRiver({ ok: false, error: display.error || "USGS response has no gage height" });
+      return;
+    }
+    rcFinishRiver({ ok: true, data: display, body: JSON.stringify(display) });
   }, function (err) {
     rcFinishRiver({ ok: false, error: err && err.message ? err.message : "Fetch failed" });
   });
   return true;
+}
+
+function rcLoadBundledRiver() {
+  rcFetchText(RC_CONFIG.fallbackRiverUrl).then(function (body) {
+    if (rcRiverState && rcRiverState.data && rcRiverState.fetchedAtMs) return;
+    var parsed = rcParseRiver(body);
+    if (!parsed.ok) return;
+    var failed = rcRiverState && rcRiverState.fetchFailed === true;
+    rcRiverState = {
+      data: parsed.data,
+      fetchedAtMs: 0,
+      fetchFailed: !!failed,
+      error: failed ? rcRiverState.error : null
+    };
+    rcRenderPanels();
+  }, function () {
+    // USGS is the live source. A missing bundled file leaves the last cache.
+  });
 }
 
 function rcFinishRiver(result) {
@@ -186,8 +212,30 @@ function rcFinishRiver(result) {
   rcArmRefresh();
 }
 
+function rcPresentFullscreen() {
+  if (location.search.indexOf("present=1") === -1) return;
+  document.documentElement.classList.add("present");
+  var button = document.createElement("button");
+  button.id = "present-fullscreen";
+  button.type = "button";
+  button.textContent = "Full screen";
+  button.addEventListener("click", function () {
+    var root = document.documentElement;
+    var req = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!req) return;
+    var pending = req.call(root);
+    if (pending && typeof pending.then === "function") {
+      pending.then(function () { button.remove(); }, function () {});
+    } else {
+      button.remove();
+    }
+  });
+  document.body.appendChild(button);
+}
+
 function rcBoot() {
   rcBlockScreenSaver();
+  rcPresentFullscreen();
   rcWeatherState = rcLoadCache("weather");
   rcRiverState = rcLoadCache("river");
   rcFitStage();
@@ -196,6 +244,7 @@ function rcBoot() {
   rcRenderPanels();
   rcArmClock();
   rcShiftTimer = setInterval(rcOnShift, 5 * 60 * 1000);
+  if (!rcRiverState) rcLoadBundledRiver();
   rcStartWeather();
   rcStartRiver();
 }

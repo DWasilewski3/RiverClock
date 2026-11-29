@@ -95,8 +95,9 @@ end function
 function rcStartRiver() as boolean
     if m.riverBusy then return false
     m.riverBusy = true
-    m.riverTask.url = m.cfg.riverJsonUrl
-    m.riverTask.timeoutSec = m.cfg.requestTimeoutSec
+    m.riverTask.url = m.cfg.usgsUrl
+    m.riverTask.userAgent = m.cfg.userAgent
+    m.riverTask.timeoutSec = m.cfg.riverTimeoutSec
     m.riverTask.control = "RUN"
     return true
 end function
@@ -124,8 +125,8 @@ sub rcOnRiver()
     failed = true
     if m.riverState <> invalid and m.riverState.fetchFailed = false then failed = false
     m.riverDelay = rcNextDelaySec(failed, m.riverDelay)
-    if result <> invalid and result.ok = true and result.body <> invalid and result.body <> ""
-        rcStoreCached("river", result.body, nowUtc)
+    if result <> invalid and result.ok = true and result.cacheBody <> invalid and result.cacheBody <> ""
+        rcStoreCached("river", result.cacheBody, nowUtc)
     end if
     rcShowRiverState()
     rcArmRefresh()
@@ -202,8 +203,11 @@ sub rcShowRiverState()
         asOf = rcFormatDetroitClock(rcIsoToUtc(data.latest.time))
     end if
     m.riverPanel.asOf = "as of " + asOf
-    if data.generatedAt <> invalid and data.generatedAt <> ""
-        m.riverPanel.chartUri = m.cfg.riverPngUrl + "?t=" + rcCacheBuster(data.generatedAt)
+    if data.points <> invalid and data.points.Count() > 0
+        chartPath = rcDrawGageChart(data.points)
+        if chartPath <> ""
+            m.riverPanel.chartUri = chartPath + "?t=" + rcNowUtc().ToStr()
+        end if
     end if
     rcUpdateFooter()
 end sub

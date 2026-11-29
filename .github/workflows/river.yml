@@ -1,17 +1,11 @@
-# Scheduled workflows on a public repo are disabled after 60 days without
-# repository activity. Re-enable from the Actions tab. Do not add empty commits.
-name: Update River Data
+# Publishes the setup guide. No app reads this site for gage data.
+name: Publish setup guide
 
 on:
-  schedule:
-    # Once an hour, off the top of the hour so this does not stampede with other jobs.
-    - cron: "17 * * * *"
+  push:
+    branches:
+      - main
   workflow_dispatch:
-    inputs:
-      site_id:
-        description: "USGS site number. Leave the default. A bad id is only for the failure test."
-        required: false
-        default: "04125460"
 
 permissions:
   contents: read
@@ -27,33 +21,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: river-job/package-lock.json
-
-      - name: Install
-        working-directory: river-job
-        run: npm ci
-
-      - name: Fetch USGS data and render the chart
-        working-directory: river-job
-        env:
-          OUTPUT_DIR: ${{ github.workspace }}/pages-out
-          USGS_SITE_ID: ${{ github.event.inputs.site_id || '04125460' }}
-        run: node src/index.js
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: pages-out
+          path: pages
           retention-days: 7
 
   deploy:

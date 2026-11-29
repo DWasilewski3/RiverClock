@@ -9,6 +9,7 @@
     "source/freshness.bs",
     "source/format.bs",
     "source/parse.bs",
+    "source/usgs.bs",
     "source/registry.bs",
     "source/http.bs",
     "source/ui.bs",

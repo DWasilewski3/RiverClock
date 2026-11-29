@@ -279,7 +279,11 @@ def install_lg(device):
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", device or ""):
         raise ValueError("Use a short device name such as lgtv")
     if shutil.which("ares-package") is None or shutil.which("ares-novacom") is None:
-        raise ValueError("The webOS CLI is not installed yet. On this computer run: npm install -g @webos-tools/cli")
+        raise ValueError(
+            "The webOS CLI is not installed yet. On this computer run: "
+            "npm install -g --prefix \"$HOME/.local\" @webos-tools/cli "
+            "and put $HOME/.local/bin on your PATH. Do not use sudo."
+        )
     webos = str(WEBOS)
     if sys.platform == "win32":
         lines = [

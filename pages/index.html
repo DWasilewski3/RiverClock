@@ -128,8 +128,10 @@
             <div>
               <strong>On the computer, add the TV.</strong>
               <p>Open Terminal. Go into the unzipped folder, then run:</p>
-              <pre><code>npm install -g @webos-tools/cli
+              <pre><code>npm install -g --prefix "$HOME/.local" @webos-tools/cli
+export PATH="$HOME/.local/bin:$PATH"
 ares-setup-device</code></pre>
+              <p>This puts the tools in your home folder. Installing into <code>/usr/local</code> fails with <code>EACCES</code> on a Mac. Do not use <code>sudo</code>.</p>
               <p>Choose <code>add</code>. Name it <code>lgtv</code>. Port <code>9922</code>. User <code>prisoner</code>. No password. Set it as the default.</p>
             </div>
           </li>

@@ -34,9 +34,12 @@ Developer Mode lasts 1000 hours, about 42 days. Extend the session in the Develo
 3. On the computer:
 
 ```bash
-npm install -g @webos-tools/cli
+npm install -g --prefix "$HOME/.local" @webos-tools/cli
+export PATH="$HOME/.local/bin:$PATH"
 ares-setup-device
 ```
+
+This puts the tools in your home folder. A global install into `/usr/local` fails with `EACCES` on a Mac, and `sudo` is not the fix.
 
 Choose `add`. Name it `lgtv`. Port `9922`. User `prisoner`. No password. Set it as the default.
 
